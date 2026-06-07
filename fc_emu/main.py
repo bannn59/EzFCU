@@ -75,7 +75,7 @@ class Emulator:
         clock = pygame.time.Clock()
 
         # 音频初始化
-        pygame.mixer.init(frequency=AUDIO_FREQ, size=-16, channels=1, buffer=512)
+        pygame.mixer.init(frequency=AUDIO_FREQ, size=-16, channels=2, buffer=512)
         self._audio_channel = pygame.mixer.Channel(0)
 
         running = True
@@ -140,6 +140,8 @@ class Emulator:
         # float [-1.0, 1.0] → int16
         arr = np.clip(samples, -1.0, 1.0)
         pcm = (arr * 32767).astype(np.int64).astype(np.int16)
+        # stereo: 复制单声道到左右两声道
+        pcm = np.column_stack((pcm, pcm))
         sound = pygame.sndarray.make_sound(pcm)
         self._audio_channel.queue(sound)
 

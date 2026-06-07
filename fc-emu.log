@@ -1,0 +1,34 @@
+2026-06-07 23:39:05,387 ERROR fc-emu crashed
+Traceback (most recent call last):
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 165, in main
+    _main()
+    ~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 192, in _main
+    emu.run()
+    ~~~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 101, in run
+    self._play_audio()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 143, in _play_audio
+    sound = pygame.sndarray.make_sound(pcm)
+  File "/home/bannnnn/works/backend/FC_EMU/.venv/lib/python3.14/site-packages/pygame/sndarray.py", line 91, in make_sound
+    return mixer.Sound(array=array)
+           ~~~~~~~~~~~^^^^^^^^^^^^^
+ValueError: Array must be 2-dimensional for stereo mixer
+2026-06-07 23:39:24,029 ERROR fc-emu crashed
+Traceback (most recent call last):
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 165, in main
+    _main()
+    ~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 192, in _main
+    emu.run()
+    ~~~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 101, in run
+    self._play_audio()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/bannnnn/works/backend/FC_EMU/fc_emu/main.py", line 143, in _play_audio
+    sound = pygame.sndarray.make_sound(pcm)
+  File "/home/bannnnn/works/backend/FC_EMU/.venv/lib/python3.14/site-packages/pygame/sndarray.py", line 91, in make_sound
+    return mixer.Sound(array=array)
+           ~~~~~~~~~~~^^^^^^^^^^^^^
+ValueError: Array depth must match number of mixer channels
