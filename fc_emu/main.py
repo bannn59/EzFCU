@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
+import pathlib
 import sys
+import traceback
 
 import numpy as np
 import pygame
@@ -141,13 +144,49 @@ class Emulator:
         self._audio_channel.queue(sound)
 
 
+def _get_bundled_rom_dir() -> str:
+    """获取打包后的 rom 目录路径（PyInstaller 单文件解压目录或源码目录）。"""
+    # PyInstaller 单文件模式：解压到 sys._MEIPASS
+    base = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parent.parent))
+    return str(base / "rom")
+
+
 def main() -> None:
     """命令行入口。"""
-    if len(sys.argv) < 2:
-        print("用法: python -m fc_emu.main <rom文件> [缩放倍数]")
+    # PyInstaller --windowed 模式无控制台，把错误写到日志文件
+    log_path = pathlib.Path(getattr(sys, "_MEIPASS", ".")).parent / "fc-emu.log"
+    logging.basicConfig(
+        filename=str(log_path),
+        level=logging.DEBUG,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+
+    try:
+        _main()
+    except Exception:
+        logging.exception("fc-emu crashed")
+        # 同时弹一个消息框让用户知道
+        pygame.init()
+        pygame.display.set_mode((1, 1))
+        tb = traceback.format_exc()
+        print(tb, file=sys.stderr)
         sys.exit(1)
 
-    rom_path = sys.argv[1]
+
+def _main() -> None:
+    if len(sys.argv) >= 2:
+        rom_path = sys.argv[1]
+    else:
+        # 无参数时自动查找 rom 目录下的第一个 .nes 文件
+        rom_dir = _get_bundled_rom_dir()
+        nes_files = sorted(pathlib.Path(rom_dir).glob("*.nes"))
+        if not nes_files:
+            print(f"用法: python -m fc_emu.main <rom文件> [缩放倍数]")
+            print(f"未在 {rom_dir} 找到 .nes 文件")
+            sys.exit(1)
+        rom_path = str(nes_files[0])
+        print(f"自动加载: {rom_path}")
+
     scale = int(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_SCALE
     emu = Emulator(rom_path, scale=scale)
     emu.run()
